@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Dashboard — Web Component Demo</title>
+
+  <!-- Load the built Web Component bundle -->
+  <script type="module" src="./dist/mini-dashboard.es.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #09090b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: system-ui, sans-serif;
+      padding: 1rem;
+    }
+
+    /* The custom element itself needs explicit dimensions */
+    mini-dashboard {
+      display: block;
+      width: 100%;
+      max-width: 1280px;
+      height: 90vh;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Event log panel below the dashboard */
+    #event-log {
+      width: 100%;
+      max-width: 1280px;
+      margin-top: 1rem;
+      background: #111113;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-family: monospace;
+      font-size: 12px;
+      color: #a1a1aa;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    #event-log p { margin-bottom: 4px; }
+    #event-log .ts { color: #52525b; margin-right: 8px; }
+    #event-log .event-name { color: #818cf8; }
+    #event-log .detail { color: #6ee7b7; }
+  </style>
+</head>
+<body>
+
+  <!--
+    The Mini Dashboard SPA as a single custom element.
+    Attributes:
+      api-base  — base URL for all API calls
+      user-id   — which JSONPlaceholder user to load (1–10)
+      theme     — 'dark' | 'light' (can be changed at runtime from JS below)
+  -->
+  <mini-dashboard
+    id="dashboard"
+    api-base="https://jsonplaceholder.typicode.com"
+    user-id="1"
+    theme="dark">
+  </mini-dashboard>
+
+  <!-- Host-page event log -->
+  <div id="event-log">
+    <p><span class="ts">--:--:--</span><span class="event-name">host</span> &nbsp; Waiting for component…</p>
+  </div>
+
+  <script>
+    const dashboard = document.getElementById('dashboard');
+    const log = document.getElementById('event-log');
+
+    function logEvent(name, detail) {
+      const ts = new Date().toLocaleTimeString();
+      const p = document.createElement('p');
+      p.innerHTML = `
+        <span class="ts">${ts}</span>
+        <span class="event-name">${name}</span>
+        &nbsp;
+        <span class="detail">${JSON.stringify(detail)}</span>
+      `;
+      log.appendChild(p);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    dashboard.addEventListener('component-ready', (e) => {
+      logEvent('component-ready', e.detail);
+    });
+
+    dashboard.addEventListener('navigation-changed', (e) => {
+      logEvent('navigation-changed', e.detail);
+    });
+
+    dashboard.addEventListener('logout-requested', (e) => {
+      logEvent('logout-requested', e.detail);
+      // In a real app: redirect to login page, clear session, etc.
+      setTimeout(() => alert('🔐 Logout requested by the Web Component.\nHandle auth here in the host page.'), 100);
+    });
+
+    // Demo: toggle theme attribute from host JS after 5 seconds
+    // (shows attribute-driven theme change working from outside)
+    // setTimeout(() => {
+    //   dashboard.setAttribute('theme', 'light');
+    //   logEvent('host', { action: 'set theme="light" from host JS' });
+    // }, 5000);
+  </script>
+
+</body>
+</html>
